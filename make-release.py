@@ -25,22 +25,7 @@ parser.add_argument("--from", dest="source", default=str(Path.home() / "Desktop"
                     help="release folder (default: Desktop\\Subspace)")
 parser.add_argument("--key", default=str(Path.home() / "Subspace-signing" / "subspace-update.key"),
                     help="private key (default: Subspace-signing\\subspace-update.key)")
-parser.add_argument("--notes", action="append", default=[],
-                    help="one line of release notes; repeat for more lines")
-parser.add_argument("--notes-file", help="text file of release notes, one line per item")
 args = parser.parse_args()
-
-notes = [line.strip() for line in args.notes if line.strip()]
-if args.notes_file:
-    notes_path = Path(args.notes_file)
-    if not notes_path.is_file():
-        sys.exit(f"Notes file not found: {notes_path}")
-    for line in notes_path.read_text(encoding="utf-8-sig").splitlines():
-        line = line.strip()
-        if line.startswith(("- ", "* ")):
-            line = line[2:].strip()
-        if line:
-            notes.append(line)
 
 if not re.fullmatch(r"\d+(\.\d+)+", args.version):
     sys.exit(f"Version should look like 1.0.5, not {args.version!r}.")
@@ -129,13 +114,12 @@ except InvalidSignature:
 manifest_path.parent.mkdir(parents=True, exist_ok=True)
 manifest_path.write_bytes(gzip.compress(signed, compresslevel=9, mtime=0))
 
-latest = {"version": version, "manifest": manifest_rel, "content-store": "content/", "notes": notes}
+latest = {"version": version, "manifest": manifest_rel, "content-store": "content/"}
 (updates_repo / "latest.json").write_text(json.dumps(latest, indent=2) + "\n", encoding="utf-8")
 
 print(f"Released {version} from {source}")
 print(f"  Files in this version: {len(entries)}")
 print(f"  New or changed, added to content: {added} ({added_bytes / (1024 * 1024):.1f} MB compressed)")
 print(f"  Unchanged, already in content: {len(entries) - added}")
-print(f"  Release notes: {len(notes)} line(s)" if notes else "  Release notes: none")
 print()
 print("Now commit and push Subspace-Updates in GitHub Desktop to publish it.")
