@@ -27,7 +27,7 @@ parser.add_argument("--key", default=str(Path.home() / "Subspace-signing" / "sub
                     help="private key (default: Subspace-signing\\subspace-update.key)")
 args = parser.parse_args()
 
-if not re.fullmatch(r"\d+(\.\d+)+", args.version):
+if not re.fullmatch(r"\d{1,6}\.\d{1,6}\.\d{1,6}", args.version):
     sys.exit(f"Version should look like 1.0.5, not {args.version!r}.")
 version = f"Subspace-{args.version}"
 
