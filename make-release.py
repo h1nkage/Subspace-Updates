@@ -85,7 +85,7 @@ for name, path in files:
     data = path.read_bytes()
     file_hash = hashlib.sha256(data).digest()[:16].hex()
     entries.append((name, file_hash))
-    store_path = updates_repo / "content" / file_hash[0:2] / file_hash[2:4] / file_hash
+    store_path = updates_repo / "content" / file_hash[0:2] / file_hash[2:4] / file_hash[4:]
     if store_path.exists():
         continue
     packed = gzip.compress(data, compresslevel=9, mtime=0)
