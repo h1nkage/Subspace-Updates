@@ -21,8 +21,8 @@ updates_repo = Path(__file__).resolve().parent
 
 parser = argparse.ArgumentParser(description="Publish a Subspace version to the updates repo.")
 parser.add_argument("version", help="for example 1.0.5")
-parser.add_argument("--from", dest="source", default=str(Path.home() / "Desktop" / "Subspace"),
-                    help="release folder (default: Desktop\\Subspace)")
+parser.add_argument("--from", dest="source", default=str(updates_repo.parent / "Subspace"),
+                    help="release folder (default: the Subspace folder next to Subspace-Updates)")
 parser.add_argument("--key", default=str(Path.home() / "Subspace-signing" / "subspace-update.key"),
                     help="private key (default: Subspace-signing\\subspace-update.key)")
 args = parser.parse_args()
