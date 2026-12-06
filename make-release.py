@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 EXPECTED_PUBLIC_KEY = "8b648cdd9b0a9487eda0ae81d28b63f8b478d95340193517cd8e4cc186fe50dc"
-SKIP_TOP_FOLDERS = {"user", "games", "replays"}
+SKIP_TOP_FOLDERS = {"user", "games", "replays", "textures"}
 SKIP_NAMES = {"thumbs.db", "desktop.ini"}
 SKIP_SUFFIXES = {".bak"}
 GITHUB_FILE_LIMIT = 100 * 1024 * 1024
