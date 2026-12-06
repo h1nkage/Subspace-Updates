@@ -1,5 +1,5 @@
 {
-  "version": "Subspace-1.0.8",
-  "manifest": "manifests/Subspace-1.0.8.manifest",
+  "version": "Subspace-1.0.9",
+  "manifest": "manifests/Subspace-1.0.9.manifest",
   "content-store": "content/"
 }
