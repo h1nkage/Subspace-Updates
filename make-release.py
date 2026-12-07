@@ -20,16 +20,15 @@ GITHUB_FILE_LIMIT = 100 * 1024 * 1024
 updates_repo = Path(__file__).resolve().parent
 
 parser = argparse.ArgumentParser(description="Publish a Subspace version to the updates repo.")
-parser.add_argument("version", help="for example 1.0.5")
+parser.add_argument("version", nargs="?", help="for example 1.0.5 (default: read from Subspace.exe)")
 parser.add_argument("--from", dest="source", default=str(updates_repo.parent / "Subspace"),
                     help="release folder (default: the Subspace folder next to Subspace-Updates)")
 parser.add_argument("--key", default=str(Path.home() / "Subspace-signing" / "subspace-update.key"),
                     help="private key (default: Subspace-signing\\subspace-update.key)")
 args = parser.parse_args()
 
-if not re.fullmatch(r"\d{1,6}\.\d{1,6}\.\d{1,6}", args.version):
+if args.version is not None and not re.fullmatch(r"\d{1,6}\.\d{1,6}\.\d{1,6}", args.version):
     sys.exit(f"Version should look like 1.0.5, not {args.version!r}.")
-version = f"Subspace-{args.version}"
 
 source = Path(args.source).resolve()
 key_path = Path(args.key).resolve()
@@ -38,6 +37,17 @@ if not source.is_dir():
     sys.exit(f"Release folder not found: {source}")
 if not (source / "Subspace.exe").is_file():
     sys.exit(f"No Subspace.exe in {source}. Is that the right folder?")
+
+built = sorted({m.group(0).decode() for m in re.finditer(
+    rb"Subspace-\d{1,6}\.\d{1,6}\.\d{1,6}[A-Za-z0-9._+-]*", (source / "Subspace.exe").read_bytes())})
+if len(built) != 1:
+    sys.exit(f"Can't tell which version Subspace.exe is (found {built or 'none'}).")
+built = built[0]
+if not re.fullmatch(r"Subspace-\d{1,6}\.\d{1,6}\.\d{1,6}", built):
+    sys.exit(f"Subspace.exe is {built}, a test build. Build from the clean release tag first.")
+if args.version is not None and built != f"Subspace-{args.version}":
+    sys.exit(f"Subspace.exe is {built}, not Subspace-{args.version}.")
+version = built
 if not key_path.is_file():
     sys.exit(f"Private key not found: {key_path}")
 for parent in [key_path.parent, *key_path.parents]:
